@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>포켓몬 카드 컬렉션</title>
+<style>
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --surface-2: #ECE8DF;
+    --border: #DDD7CB;
+    --text: #1B1B1F;
+    --muted: #6C6962;
+    --red: #E3350D;
+    --red-soft: rgba(227, 53, 13, 0.10);
+    --gold: #D99B00;
+    --gold-soft: rgba(217, 155, 0, 0.14);
+    --green: #169C54;
+    --green-soft: rgba(22, 156, 84, 0.12);
+    --blue: #2563EB;
+    --purple: #7C3AED;
+    --shadow: 0 2px 10px rgba(27, 27, 31, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131418;
+      --surface: #1D1F26;
+      --surface-2: #272A34;
+      --border: #323644;
+      --text: #F2F3F7;
+      --muted: #9A9EA9;
+      --red: #FF5533;
+      --red-soft: rgba(255, 85, 51, 0.15);
+      --gold: #F6C324;
+      --gold-soft: rgba(246, 195, 36, 0.16);
+      --green: #22C55E;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --blue: #60A5FA;
+      --purple: #A78BFA;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 14px 14px calc(32px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-family: 'Jua', 'Pretendard', sans-serif;
+    font-size: 21px;
+    font-weight: 400;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .btn-add {
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .btn-add:active { transform: scale(0.97); }
+
+  /* Set Selector Strip */
+  .set-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .set-strip::-webkit-scrollbar { display: none; }
+  .set-pill {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+    transition: border-color .15s, background .15s;
+  }
+  .set-pill.active {
+    border-color: var(--red);
+    background: var(--red-soft);
+  }
+  .set-pill .s-name {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .set-pill .s-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .set-pill.active .s-meta { color: var(--red); font-weight: 600; }
+
+  /* Summary Card */
+  .summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .summary-title {
+    font-size: 16px;
+    font-weight: 700;
+    min-width: 0;
+  }
+  .summary-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: 6px;
+    font-weight: 500;
+  }
+  .summary-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--red);
+    flex-shrink: 0;
+  }
+  .summary-pct.done { color: var(--green); }
+  .bar-bg {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--red), var(--gold));
+    transition: width .25s ease;
+  }
+  .bar-fill.done { background: var(--green); }
+  .summary-stats {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .stat-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .badge-own { background: var(--green-soft); color: var(--green); }
+  .badge-miss { background: var(--red-soft); color: var(--red); }
+  .badge-done { background: var(--gold-soft); color: var(--gold); }
+  .btn-copy {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .btn-del-set {
+    border: 1px solid var(--red);
+    background: transparent;
+    color: var(--red);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .filter-group {
+    display: flex;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+  }
+  .f-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .f-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .search-input {
+    flex: 1;
+    min-width: 140px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--red); }
+
+  /* Binder Grid (3 cols on phone, up to 6 on wide) */
+  .binder-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (min-width: 560px) {
+    .binder-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  }
+  @media (min-width: 780px) {
+    .binder-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
+  .card-tile {
+    position: relative;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    user-select: none;
+    transition: transform .1s, border-color .15s, background .15s;
+  }
+  .card-tile:active { transform: scale(0.96); }
+  .card-tile.owned {
+    border-color: var(--green);
+    background: var(--green-soft);
+  }
+  .thumb-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 63 / 88;
+    border-radius: 7px;
+    overflow: hidden;
+    background: var(--surface-2);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .thumb-sprite {
+    width: 100%;
+    height: 100%;
+    background-repeat: no-repeat;
+    transition: filter .15s, opacity .15s;
+  }
+  .card-tile:not(.owned) .thumb-sprite {
+    filter: grayscale(45%);
+    opacity: 0.65;
+  }
+  .thumb-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .tile-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 3px;
+  }
+  .c-no {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .card-tile.owned .c-no { color: var(--green); }
+  .rarity {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .rarity.R, .rarity.RR { background: rgba(37, 99, 235, 0.12); color: var(--blue); }
+  .rarity.AR, .rarity.SR { background: rgba(124, 58, 237, 0.14); color: var(--purple); }
+  .rarity.SAR, .rarity.UR, .rarity.HR { background: var(--gold-soft); color: var(--gold); }
+  .rarity.P { background: var(--red-soft); color: var(--red); }
+
+  .c-name {
+    font-size: 13px;
+    font-weight: 700;
+    word-break: keep-all;
+    line-height: 1.25;
+    margin-bottom: 6px;
+  }
+  .tile-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .check-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface);
+  }
+  .card-tile.owned .check-dot {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .qty-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .q-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .q-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+    min-width: 14px;
+    text-align: center;
+  }
+
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--muted);
+    background: var(--surface);
+    border-radius: 14px;
+    border: 1px dashed var(--border);
+    font-size: 14px;
+  }
+
+  /* Modal / Sheet for adding a custom collection */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  @media (min-width: 560px) { .modal-backdrop { align-items: center; } }
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .modal h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+  }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .field input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 14px;
+  }
+  .btn-cancel {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-save {
+    border: none;
+    background: var(--red);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .footer-note {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer-note a {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--red);
+    font-weight: 700;
+    text-decoration: none;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--red-soft);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" fill="#fff" stroke="#1B1B1F" stroke-width="2.5"/>
+        <path d="M2 16 A14 14 0 0 1 30 16 Z" fill="#E3350D" stroke="#1B1B1F" stroke-width="2.5"/>
+        <line x1="2" y1="16" x2="30" y2="16" stroke="#1B1B1F" stroke-width="2.5"/>
+        <circle cx="16" cy="16" r="4.5" fill="#fff" stroke="#1B1B1F" stroke-width="2.5"/>
+        <circle cx="16" cy="16" r="1.8" fill="#1B1B1F"/>
+      </svg>
+      <h1>포켓몬 카드 컬렉션</h1>
+    </div>
+    <button class="btn-add" id="openAddBtn">+ 컬렉션 추가</button>
+  </header>
+
+  <div class="set-strip" id="setStrip"></div>
+
+  <section class="summary" id="summary"></section>
+
+  <div class="controls">
+    <div class="filter-group" role="tablist">
+      <button class="f-btn active" data-filter="all">전체</button>
+      <button class="f-btn" data-filter="owned">보유</button>
+      <button class="f-btn" data-filter="missing">부족한 카드</button>
+    </div>
+    <input class="search-input" id="searchInput" type="search" placeholder="번호·이름·레어도 검색 (예: 025, 피카츄, AR)">
+  </div>
+
+  <div class="binder-grid" id="binderGrid"></div>
+
+  <div class="footer-note">
+    <div>다른 확장팩의 전체 카드 이름 목록도 넣고 싶다면</div>
+    <a href="prompt:포켓몬 카드 컬렉션에 내가 모으는 세트 카드 목록도 추가해 줘">피클에게 새 세트 목록 추가 부탁하기 →</a>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <h2>새 컬렉션 추가</h2>
+    <div class="field">
+      <label for="newSetName">컬렉션 / 확장팩 이름</label>
+      <input id="newSetName" type="text" placeholder="예: 스텔라 미라클">
+    </div>
+    <div class="field">
+      <label for="newSetCode">세트 코드 (선택)</label>
+      <input id="newSetCode" type="text" placeholder="예: SV7">
+    </div>
+    <div class="field">
+      <label for="newSetCount">총 카드 수 (장)</label>
+      <input id="newSetCount" type="number" min="1" max="600" placeholder="예: 135">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="cancelAddBtn">취소</button>
+      <button class="btn-save" id="saveAddBtn">추가</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="missModal">
+  <div class="modal">
+    <h2>부족한 카드 목록</h2>
+    <p style="margin:0 0 8px;font-size:12px;color:var(--muted);">아래 글을 길게 눌러 복사할 수 있어요.</p>
+    <textarea id="missText" readonly rows="6" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-family:inherit;font-size:13px;line-height:1.5;user-select:text;-webkit-user-select:text;"></textarea>
+    <div class="modal-actions">
+      <button class="btn-save" id="closeMissBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="sets_data.js"></script>
+<script>
+// 151 (SV2a) Korean 210 cards: [number, name, rarity]
+const SV2A_RAW = [
+  ["001","이상해씨","C"],["002","이상해풀","U"],["003","이상해꽃 ex","RR"],["004","파이리","C"],["005","리자드","U"],["006","리자몽 ex","RR"],
+  ["007","꼬부기","C"],["008","어니부기","U"],["009","거북왕 ex","RR"],["010","캐터피","C"],["011","단데기","C"],["012","버터플","U"],
+  ["013","뿔충이","C"],["014","딱충이","C"],["015","독침붕","R"],["016","구구","C"],["017","피죤","C"],["018","피죤투","U"],
+  ["019","꼬렛","C"],["020","레트라","U"],["021","깨비참","C"],["022","깨비드릴조","U"],["023","아보","C"],["024","아보크 ex","RR"],
+  ["025","피카츄","C"],["026","라이츄","R"],["027","모래두지","C"],["028","고지","U"],["029","니드런♀","C"],["030","니드리나","U"],
+  ["031","니드퀸","U"],["032","니드런♂","C"],["033","니드리노","U"],["034","니드킹","R"],["035","삐삐","C"],["036","픽시","U"],
+  ["037","식스테일","C"],["038","나인테일 ex","RR"],["039","푸린","C"],["040","푸크린 ex","RR"],["041","주뱃","C"],["042","골뱃","U"],
+  ["043","뚜벅쵸","C"],["044","냄새꼬","U"],["045","라플레시아","R"],["046","파라스","C"],["047","파라섹트","U"],["048","콘팡","C"],
+  ["049","도나리","U"],["050","디그다","C"],["051","닥트리오","U"],["052","나옹","C"],["053","페르시온","U"],["054","고라파덕","C"],
+  ["055","골덕","U"],["056","망키","C"],["057","성원숭","U"],["058","가디","C"],["059","윈디","U"],["060","발챙이","C"],
+  ["061","슈륙챙이","C"],["062","강챙이","U"],["063","캐이시","C"],["064","윤겔라","U"],["065","후딘 ex","RR"],["066","알통몬","C"],
+  ["067","근육몬","U"],["068","괴력몬","R"],["069","모다피","C"],["070","우츠동","C"],["071","우츠보트","U"],["072","왕눈해","C"],
+  ["073","독파리","U"],["074","꼬마돌","C"],["075","데구리","U"],["076","딱구리 ex","RR"],["077","포니타","C"],["078","날쌩마","U"],
+  ["079","야돈","C"],["080","야도란","U"],["081","코일","C"],["082","레어코일","U"],["083","파오리","C"],["084","두두","C"],
+  ["085","두트리오","R"],["086","쥬쥬","C"],["087","쥬레곤","U"],["088","질퍽이","C"],["089","질뻐기","U"],["090","셀러","C"],
+  ["091","파르셀","U"],["092","고오스","C"],["093","고우스트","U"],["094","팬텀","R"],["095","롱스톤","U"],["096","슬리프","C"],
+  ["097","슬리퍼","U"],["098","크랩","C"],["099","킹크랩","U"],["100","찌리리공","C"],["101","붐볼","R"],["102","아라리","C"],
+  ["103","나시","U"],["104","탕구리","C"],["105","텅구리","R"],["106","시라소몬","U"],["107","홍수몬","U"],["108","내루미","C"],
+  ["109","또가스","C"],["110","또도가스","R"],["111","뿔카노","C"],["112","코뿌리","U"],["113","럭키","R"],["114","덩쿠리","C"],
+  ["115","캥카 ex","RR"],["116","쏘드라","C"],["117","시드라","U"],["118","콘치","C"],["119","왕콘치","U"],["120","별가사리","C"],
+  ["121","아쿠스타","R"],["122","마임맨","R"],["123","스라크","U"],["124","루주라 ex","RR"],["125","에레브","C"],["126","마그마","C"],
+  ["127","쁘사이저","U"],["128","켄타로스","U"],["129","잉어킹","C"],["130","갸라도스","R"],["131","라프라스","U"],["132","메타몽","R"],
+  ["133","이브이","C"],["134","샤미드","R"],["135","쥬피썬더","R"],["136","부스터","R"],["137","폴리곤","C"],["138","암나이트","U"],
+  ["139","암스타","R"],["140","투구","U"],["141","투구푸스","R"],["142","프테라","R"],["143","잠만보","U"],["144","프리져","R"],
+  ["145","썬더 ex","RR"],["146","파이어","R"],["147","미뇽","C"],["148","신뇽","U"],["149","망나뇽","R"],["150","뮤츠","R"],
+  ["151","뮤 ex","RR"],["152","스내치암","U"],["153","에너지 스티커","U"],["154","오래된 껍질화석","C"],["155","오래된 비밀의호박","C"],
+  ["156","오래된 조개화석","C"],["157","먹다남은음식","U"],["158","안전고글","U"],["159","커다란풍선","U"],["160","타이트밴드","U"],
+  ["161","남나리의 도움","U"],["162","민화의 초대","U"],["163","비주기의 카리스마","U"],["164","이수재의 전송","U"],["165","사이클링 로드","U"],
+  ["166","이상해씨","AR"],["167","이상해풀","AR"],["168","파이리","AR"],["169","리자드","AR"],["170","꼬부기","AR"],
+  ["171","어니부기","AR"],["172","캐터피","AR"],["173","피카츄","AR"],["174","니드킹","AR"],["175","고라파덕","AR"],
+  ["176","슈륙챙이","AR"],["177","근육몬","AR"],["178","덩쿠리","AR"],["179","마임맨","AR"],["180","암나이트","AR"],
+  ["181","잠만보","P"],["182","신뇽","AR"],["183","뮤츠","P"],
+  ["184","이상해꽃 ex","SR"],["185","리자몽 ex","SR"],["186","거북왕 ex","SR"],["187","아보크 ex","SR"],["188","나인테일 ex","SR"],
+  ["189","푸크린 ex","SR"],["190","후딘 ex","SR"],["191","딱구리 ex","SR"],["192","캥카 ex","SR"],["193","루주라 ex","SR"],
+  ["194","썬더 ex","SR"],["195","뮤 ex","SR"],["196","남나리의 도움","SR"],["197","민화의 초대","SR"],["198","비주기의 카리스마","SR"],
+  ["199","이수재의 전송","SR"],["200","이상해꽃 ex","SAR"],["201","리자몽 ex","SAR"],["202","거북왕 ex","SAR"],["203","후딘 ex","SAR"],
+  ["204","썬더 ex","SAR"],["205","뮤 ex","P"],["206","민화의 초대","SAR"],["207","비주기의 카리스마","SAR"],
+  ["208","뮤 ex","UR"],["209","포켓몬 교체","UR"],["210","기본 초 에너지","UR"]
+];
+
+function makeNumberedCards(count) {
+  const pad = count >= 100 ? 3 : 2;
+  const arr = [];
+  for (let i = 1; i <= count; i++) {
+    const no = String(i).padStart(pad, "0");
+    arr.push([no, `카드 #${no}`, ""]);
+  }
+  return arr;
+}
+
+const BUILTIN_SETS = [
+  { id: "sv2a", name: "포켓몬 카드 151", code: "SV2a", cols: 10, rows: 7, perSheet: 70, cards: SV2A_RAW },
+  { id: "m6a",  name: "30th CELEBRATION", code: "M6a", cols: 10, rows: 10, perSheet: 100, cards: window.EXTRA_SETS.m6a },
+  { id: "sv8a", name: "테라스탈 페스타 ex", code: "SV8a", cols: 10, rows: 10, perSheet: 100, cards: window.EXTRA_SETS.sv8a },
+  { id: "sv8",  name: "초전 브레이커", code: "SV8", cols: 10, rows: 10, perSheet: 100, cards: window.EXTRA_SETS.sv8 },
+  { id: "sv9",  name: "배틀 파트너즈", code: "SV9", cols: 10, rows: 10, perSheet: 100, cards: window.EXTRA_SETS.sv9 },
+  { id: "sv9a", name: "열풍의 아레나", code: "SV9a", cols: 10, rows: 10, perSheet: 100, cards: window.EXTRA_SETS.sv9a },
+  { id: "sv10", name: "로켓단의 영광", code: "SV10", cols: 10, rows: 10, perSheet: 100, cards: window.EXTRA_SETS.sv10 },
+  { id: "sv11b",name: "블랙볼트", code: "SV11B", cols: 10, rows: 10, perSheet: 100, cards: window.EXTRA_SETS.sv11b },
+  { id: "sv11w",name: "화이트플레어", code: "SV11W", cols: 10, rows: 10, perSheet: 100, cards: window.EXTRA_SETS.sv11w }
+];
+
+function loadCustomSets() {
+  try {
+    const raw = localStorage.getItem("custom_sets");
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    return list.map(s => ({
+      id: s.id,
+      name: s.name,
+      code: s.code || "",
+      custom: true,
+      cards: makeNumberedCards(s.count)
+    }));
+  } catch { return []; }
+}
+
+function getAllSets() {
+  return [...BUILTIN_SETS, ...loadCustomSets()];
+}
+
+function getCardQty(setId, no) {
+  const v = localStorage.getItem(`c:${setId}:${no}`);
+  return v ? parseInt(v, 10) || 0 : 0;
+}
+
+function setCardQty(setId, no, qty) {
+  const k = `c:${setId}:${no}`;
+  if (qty <= 0) localStorage.removeItem(k);
+  else localStorage.setItem(k, String(qty));
+}
+
+let activeSetId = sessionStorage.getItem("activeSetId") || "sv2a";
+let activeFilter = "all";
+let searchQuery = "";
+let confirmDeleteId = null;
+
+function countOwned(set) {
+  let owned = 0;
+  for (const [no] of set.cards) {
+    if (getCardQty(set.id, no) > 0) owned++;
+  }
+  return owned;
+}
+
+function renderSetStrip() {
+  const sets = getAllSets();
+  if (!sets.some(s => s.id === activeSetId)) activeSetId = sets[0].id;
+  const strip = document.getElementById("setStrip");
+  strip.innerHTML = "";
+  for (const s of sets) {
+    const owned = countOwned(s);
+    const total = s.cards.length;
+    const btn = document.createElement("button");
+    btn.className = "set-pill" + (s.id === activeSetId ? " active" : "");
+    btn.innerHTML = `<span class="s-name">${esc(s.name)}</span><span class="s-meta">${owned}/${total}</span>`;
+    btn.onclick = () => {
+      activeSetId = s.id;
+      confirmDeleteId = null;
+      sessionStorage.setItem("activeSetId", activeSetId);
+      renderAll();
+    };
+    strip.appendChild(btn);
+  }
+}
+
+function renderSummary() {
+  const sets = getAllSets();
+  const s = sets.find(x => x.id === activeSetId) || sets[0];
+  const owned = countOwned(s);
+  const total = s.cards.length;
+  const missing = total - owned;
+  const pct = total ? Math.round((owned / total) * 100) : 0;
+  const isDone = missing === 0 && total > 0;
+
+  const el = document.getElementById("summary");
+  el.innerHTML = `
+    <div class="summary-top">
+      <div class="summary-title">${esc(s.name)}${s.code ? `<span class="summary-code">${esc(s.code)}</span>` : ""}</div>
+      <div class="summary-pct ${isDone ? "done" : ""}">${pct}%</div>
+    </div>
+    <div class="bar-bg"><div class="bar-fill ${isDone ? "done" : ""}" style="width:${pct}%"></div></div>
+    <div class="summary-stats">
+      <div class="stat-badges">
+        <span class="badge badge-own">보유 ${owned}장</span>
+        ${isDone
+          ? `<span class="badge badge-done">컬렉션 완성!</span>`
+          : `<span class="badge badge-miss">${missing}장 부족</span>`}
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        ${missing > 0 ? `<button class="btn-copy" id="copyMissingBtn">부족한 카드 목록</button>` : ""}
+        ${s.custom ? `<button class="btn-del-set" id="delSetBtn">${confirmDeleteId === s.id ? "정말 삭제할까요?" : "삭제"}</button>` : ""}
+      </div>
+    </div>
+  `;
+
+  const copyBtn = document.getElementById("copyMissingBtn");
+  if (copyBtn) {
+    copyBtn.onclick = () => {
+      const missList = s.cards
+        .filter(([no]) => getCardQty(s.id, no) === 0)
+        .map(([no, name]) => `${no} ${name}`);
+      const text = `[${s.name}] 부족한 카드 (${missList.length}장)\n` + missList.join(", ");
+      const ta = document.getElementById("missText");
+      ta.value = text;
+      document.getElementById("missModal").classList.add("open");
+      ta.focus();
+      ta.select();
+    };
+  }
+
+  const delBtn = document.getElementById("delSetBtn");
+  if (delBtn) {
+    delBtn.onclick = () => {
+      if (confirmDeleteId !== s.id) {
+        confirmDeleteId = s.id;
+        renderSummary();
+        return;
+      }
+      const list = loadCustomSets().filter(x => x.id !== s.id).map(x => ({ id: x.id, name: x.name, code: x.code, count: x.cards.length }));
+      if (list.length === 0) localStorage.removeItem("custom_sets");
+      else localStorage.setItem("custom_sets", JSON.stringify(list));
+      for (const [no] of s.cards) localStorage.removeItem(`c:${s.id}:${no}`);
+      confirmDeleteId = null;
+      activeSetId = "sv2a";
+      sessionStorage.setItem("activeSetId", activeSetId);
+      renderAll();
+    };
+  }
+}
+
+function renderGrid() {
+  const sets = getAllSets();
+  const s = sets.find(x => x.id === activeSetId) || sets[0];
+  const grid = document.getElementById("binderGrid");
+  const q = searchQuery.trim().toLowerCase();
+
+  const filtered = s.cards.filter(([no, name, rarity]) => {
+    const qty = getCardQty(s.id, no);
+    if (activeFilter === "owned" && qty === 0) return false;
+    if (activeFilter === "missing" && qty > 0) return false;
+    if (q) {
+      const hay = `${no} ${name} ${rarity}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  grid.innerHTML = "";
+  if (filtered.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = activeFilter === "missing" ? "부족한 카드가 없어요! 모두 모았습니다." : "조건에 맞는 카드가 없어요.";
+    grid.appendChild(empty);
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const [no, name, rarity] of filtered) {
+    const qty = getCardQty(s.id, no);
+    const owned = qty > 0;
+    const tile = document.createElement("div");
+    tile.className = "card-tile" + (owned ? " owned" : "");
+    let thumbHtml;
+    if (s.perSheet) {
+      const idx0 = parseInt(no, 10) - 1;
+      const sheetIdx = Math.floor(idx0 / s.perSheet);
+      const localIdx = idx0 % s.perSheet;
+      const row = Math.floor(localIdx / s.cols);
+      const col = localIdx % s.cols;
+      const xp = (col / (s.cols - 1)) * 100;
+      const yp = (row / (s.rows - 1)) * 100;
+      thumbHtml = `<div class="thumb-wrap"><div class="thumb-sprite" style="background-image:url('${esc(s.id)}_${sheetIdx}.webp');background-size:${s.cols * 100}% ${s.rows * 100}%;background-position:${xp.toFixed(4)}% ${yp.toFixed(4)}%;" role="img" aria-label="${esc(name)}"></div></div>`;
+    } else {
+      thumbHtml = `<div class="thumb-wrap"><div class="thumb-placeholder"><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true" style="opacity:.45"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.2"/><line x1="3" y1="16" x2="29" y2="16" stroke="currentColor" stroke-width="2.2"/><circle cx="16" cy="16" r="4" fill="var(--surface)" stroke="currentColor" stroke-width="2.2"/></svg><span>#${esc(no)}</span></div></div>`;
+    }
+    tile.innerHTML = `
+      ${thumbHtml}
+      <div class="tile-top">
+        <span class="c-no">#${esc(no)}</span>
+        ${rarity ? `<span class="rarity ${esc(rarity)}">${esc(rarity)}</span>` : ""}
+      </div>
+      <div class="c-name">${esc(name)}</div>
+      <div class="tile-bot">
+        ${owned
+          ? `<span class="check-dot">✓</span>
+             <div class="qty-controls">
+               <button class="q-btn q-minus" aria-label="줄이기">-</button>
+               <span class="q-num">${qty}</span>
+               <button class="q-btn q-plus" aria-label="늘리기">+</button>
+             </div>`
+          : `<span class="check-dot"></span><span>미보유</span>`
+        }
+      </div>
+    `;
+
+    tile.onclick = (e) => {
+      if (e.target.classList.contains("q-minus")) {
+        e.stopPropagation();
+        setCardQty(s.id, no, qty - 1);
+        renderAll();
+        return;
+      }
+      if (e.target.classList.contains("q-plus")) {
+        e.stopPropagation();
+        setCardQty(s.id, no, qty + 1);
+        renderAll();
+        return;
+      }
+      setCardQty(s.id, no, owned ? 0 : 1);
+      renderAll();
+    };
+    frag.appendChild(tile);
+  }
+  grid.appendChild(frag);
+}
+
+function renderAll() {
+  renderSetStrip();
+  renderSummary();
+  renderGrid();
+}
+
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+}
+
+// Filter buttons
+document.querySelectorAll(".f-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeFilter = btn.dataset.filter;
+    renderGrid();
+  };
+});
+
+// Search
+document.getElementById("searchInput").oninput = (e) => {
+  searchQuery = e.target.value;
+  renderGrid();
+};
+
+// Add Custom Collection Modal
+const modal = document.getElementById("addModal");
+document.getElementById("openAddBtn").onclick = () => {
+  modal.classList.add("open");
+  document.getElementById("newSetName").focus();
+};
+document.getElementById("cancelAddBtn").onclick = () => modal.classList.remove("open");
+modal.onclick = (e) => { if (e.target === modal) modal.classList.remove("open"); };
+
+document.getElementById("saveAddBtn").onclick = () => {
+  const name = document.getElementById("newSetName").value.trim();
+  const code = document.getElementById("newSetCode").value.trim();
+  const count = parseInt(document.getElementById("newSetCount").value, 10);
+  if (!name || !count || count < 1 || count > 600) return;
+
+  const raw = localStorage.getItem("custom_sets");
+  const list = raw ? JSON.parse(raw) : [];
+  const id = "custom_" + Date.now();
+  list.push({ id, name, code, count });
+  localStorage.setItem("custom_sets", JSON.stringify(list));
+
+  document.getElementById("newSetName").value = "";
+  document.getElementById("newSetCode").value = "";
+  document.getElementById("newSetCount").value = "";
+  modal.classList.remove("open");
+
+  activeSetId = id;
+  sessionStorage.setItem("activeSetId", activeSetId);
+  renderAll();
+};
+
+const missModal = document.getElementById("missModal");
+document.getElementById("closeMissBtn").onclick = () => missModal.classList.remove("open");
+missModal.onclick = (e) => { if (e.target === missModal) missModal.classList.remove("open"); };
+
+renderAll();
+</script>
+</body>
+</html>
